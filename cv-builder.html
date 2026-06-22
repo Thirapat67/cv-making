@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Harvard CV Builder | สร้างประวัติย่อ</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=Times+New+Roman&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root {
+    --navy: #1a3557;
+    --gold: #c49a1a;
+    --light-blue: #e8f0f8;
+    --border: #c8d4e0;
+    --text: #1a1a2e;
+    --muted: #6b7a8d;
+    --white: #ffffff;
+    --form-bg: #f5f7fa;
+    --input-border: #c5cdd8;
+    --accent: #2563a8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Sarabun', 'TH SarabunPSK', sans-serif;
+    background: #eef1f6;
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ─── HEADER ─── */
+  .app-header {
+    background: var(--navy);
+    color: white;
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.25);
+  }
+  .app-header .logo { font-size: 22px; font-weight: 700; letter-spacing: .5px; }
+  .app-header .subtitle { font-size: 13px; color: #a8c4e0; margin-top: 2px; }
+  .app-header .badge {
+    margin-left: auto;
+    background: var(--gold);
+    color: #1a1a00;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: .3px;
+  }
+
+  /* ─── LAYOUT ─── */
+  .app-body {
+    display: flex;
+    gap: 0;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 28px 24px;
+    gap: 24px;
+    align-items: flex-start;
+  }
+
+  /* ─── FORM PANEL ─── */
+  .form-panel {
+    flex: 0 0 520px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 16px rgba(0,0,0,.08);
+    overflow: hidden;
+    position: sticky;
+    top: 20px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+  }
+
+  .form-panel::-webkit-scrollbar { width: 5px; }
+  .form-panel::-webkit-scrollbar-track { background: #f0f0f0; }
+  .form-panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  .form-section {
+    border-bottom: 1px solid var(--border);
+  }
+  .form-section-header {
+    background: var(--light-blue);
+    padding: 12px 20px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--navy);
+    letter-spacing: .8px;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    user-select: none;
+  }
+  .form-section-header:hover { background: #d4e4f5; }
+  .form-section-header .section-th { color: var(--accent); font-size: 11px; font-weight: 600; letter-spacing: 0; text-transform: none; margin-left: 8px; }
+  .form-section-header .toggle { font-size: 16px; color: var(--muted); transition: transform .2s; }
+  .form-section-header.collapsed .toggle { transform: rotate(-90deg); }
+  .form-section-body { padding: 16px 20px; display: flex; flex-direction: column; gap: 10px; }
+  .form-section-body.hidden { display: none; }
+
+  .field-row { display: flex; gap: 10px; }
+  .field-row .field { flex: 1; }
+
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: .3px;
+  }
+  .field label .th { color: #9bb0c8; font-weight: 400; margin-left: 4px; font-size: 11px; }
+  .field input, .field textarea, .field select {
+    border: 1.5px solid var(--input-border);
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--text);
+    background: var(--form-bg);
+    transition: border-color .15s, box-shadow .15s;
+    outline: none;
+    width: 100%;
+  }
+  .field input:focus, .field textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37,99,168,.12);
+    background: white;
+  }
+  .field textarea { resize: vertical; min-height: 60px; line-height: 1.5; }
+
+  .entry-block {
+    background: var(--form-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: relative;
+  }
+  .entry-block .remove-btn {
+    position: absolute;
+    top: 8px; right: 8px;
+    background: none; border: none;
+    color: #c0392b; font-size: 14px; cursor: pointer;
+    width: 22px; height: 22px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    transition: background .15s;
+  }
+  .entry-block .remove-btn:hover { background: #fde8e8; }
+
+  .add-btn {
+    background: none;
+    border: 1.5px dashed var(--accent);
+    color: var(--accent);
+    padding: 7px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    font-family: inherit;
+    font-weight: 600;
+    transition: background .15s;
+    width: 100%;
+    margin-top: 2px;
+  }
+  .add-btn:hover { background: var(--light-blue); }
+
+  /* ─── PHOTO UPLOAD ─── */
+  .photo-upload {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .photo-box {
+    width: 90px; height: 110px;
+    border: 2px dashed var(--input-border);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; cursor: pointer; flex-shrink: 0;
+    background: var(--form-bg);
+    transition: border-color .15s;
+  }
+  .photo-box:hover { border-color: var(--accent); }
+  .photo-box img { width: 100%; height: 100%; object-fit: cover; }
+  .photo-box .placeholder { font-size: 11px; color: var(--muted); text-align: center; padding: 8px; line-height: 1.4; }
+  #photoInput { display: none; }
+
+  /* ─── GENERATE BUTTON ─── */
+  .gen-section {
+    padding: 16px 20px 20px;
+  }
+  .gen-btn {
+    width: 100%;
+    background: var(--navy);
+    color: white;
+    border: none;
+    padding: 13px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background .15s, transform .1s;
+    letter-spacing: .3px;
+  }
+  .gen-btn:hover { background: #243f6e; }
+  .gen-btn:active { transform: scale(.98); }
+
+  .dl-btn {
+    width: 100%;
+    background: var(--gold);
+    color: #1a1200;
+    border: none;
+    padding: 11px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: background .15s;
+    display: none;
+  }
+  .dl-btn:hover { background: #d4a81e; }
+  .dl-btn.show { display: block; }
+
+  /* ─── PREVIEW PANEL ─── */
+  .preview-panel {
+    flex: 1;
+    min-width: 0;
+  }
+  .preview-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    padding-left: 2px;
+  }
+
+  /* ─── CV DOCUMENT ─── */
+  #cvDocument {
+    background: white;
+    width: 794px;
+    min-height: 1123px;
+    box-shadow: 0 4px 28px rgba(0,0,0,.15);
+    border-radius: 4px;
+    padding: 32px 36px 36px;
+    font-family: 'Times New Roman', 'TH Sarabun New', serif;
+    font-size: 11.5px;
+    color: #1a1a1a;
+    line-height: 1.5;
+    transform-origin: top left;
+  }
+
+  .cv-title {
+    text-align: center;
+    font-size: 17px;
+    font-weight: 900;
+    color: var(--navy);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-family: 'Times New Roman', serif;
+  }
+  .cv-title-th {
+    text-align: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: #2563a8;
+    font-family: 'Sarabun', serif;
+    margin-top: 2px;
+    margin-bottom: 14px;
+  }
+
+  .cv-top {
+    display: flex;
+    gap: 0;
+    border-top: 2px solid var(--navy);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 0;
+  }
+  .cv-info { flex: 1; }
+  .cv-info-row {
+    display: flex;
+    gap: 0;
+    margin-bottom: 3px;
+    font-size: 11px;
+  }
+  .cv-info-label {
+    font-weight: 700;
+    width: 180px;
+    flex-shrink: 0;
+    color: #1a1a1a;
+  }
+  .cv-info-value { flex: 1; }
+
+  .cv-photo {
+    width: 80px; height: 96px;
+    object-fit: cover;
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+    margin-left: 12px;
+  }
+  .cv-photo-placeholder {
+    width: 80px; height: 96px;
+    background: #e8edf3;
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+    margin-left: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    color: #8a9ab0;
+    text-align: center;
+  }
+
+  .cv-section { margin-top: 10px; }
+  .cv-section-row {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid #ddd;
+    padding: 6px 0;
+  }
+  .cv-section-row:last-child { border-bottom: none; }
+
+  .cv-section-label {
+    width: 140px;
+    flex-shrink: 0;
+    font-weight: 900;
+    font-size: 11px;
+    color: #1a1a1a;
+    padding-top: 1px;
+    line-height: 1.4;
+  }
+  .cv-section-label-th {
+    font-weight: 400;
+    font-size: 10px;
+    color: #555;
+    font-family: 'Sarabun', sans-serif;
+    display: block;
+    margin-top: 2px;
+  }
+  .cv-section-content { flex: 1; }
+
+  .cv-edu-entry { margin-bottom: 6px; }
+  .cv-edu-entry:last-child { margin-bottom: 0; }
+  .cv-edu-school { font-weight: 700; font-size: 11px; }
+  .cv-edu-detail { font-size: 10.5px; color: #333; }
+  .cv-edu-year { font-size: 10.5px; float: right; color: #333; }
+
+  .cv-bullet-entry {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 3px;
+    font-size: 10.5px;
+  }
+  .cv-bullet-left { display: flex; gap: 0; flex: 1; }
+  .cv-bullet-dot { flex-shrink: 0; margin-right: 4px; }
+  .cv-bullet-text { flex: 1; }
+  .cv-bullet-text .th-line { color: #555; font-size: 10px; font-family: 'Sarabun', sans-serif; }
+  .cv-bullet-year { flex-shrink: 0; margin-left: 10px; font-size: 10.5px; color: #333; white-space: nowrap; }
+
+  .cv-skills-list { font-size: 10.5px; }
+  .cv-skills-list li { margin-bottom: 2px; display: flex; gap: 4px; }
+  .cv-skills-list li::before { content: "•"; flex-shrink: 0; }
+
+  .cv-lang-row { display: flex; gap: 20px; font-size: 10.5px; }
+  .cv-lang-item { flex: 1; }
+
+  .cv-ref-row { display: flex; gap: 16px; font-size: 10px; }
+  .cv-ref-item { flex: 1; }
+  .cv-ref-name { font-weight: 700; font-size: 10.5px; }
+
+  .cv-footer {
+    margin-top: 16px;
+    background: #f0f4f8;
+    border-top: 1px solid var(--border);
+    padding: 7px 10px;
+    font-size: 9.5px;
+    text-align: center;
+    color: #555;
+    font-family: 'Sarabun', sans-serif;
+  }
+
+  .divider-line { border: none; border-top: 1.5px solid var(--navy); margin: 2px 0 8px; }
+
+  /* ─── RESPONSIVE SCALE ─── */
+  @media (max-width: 1400px) {
+    #cvDocument { transform: scale(0.78); transform-origin: top left; }
+    .preview-panel { overflow: hidden; }
+  }
+  @media (max-width: 1100px) {
+    .app-body { flex-direction: column; }
+    .form-panel { position: static; flex: none; width: 100%; max-height: none; }
+    #cvDocument { transform: scale(0.65); transform-origin: top left; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div>
+    <div class="logo">📄 Harvard CV Builder</div>
+    <div class="subtitle">สร้างประวัติย่อแบบฮาร์วาร์ด ทั้งภาษาไทยและอังกฤษ</div>
+  </div>
+  <div class="badge">BILINGUAL TH / EN</div>
+</div>
+
+<div class="app-body">
+
+  <!-- ═══ FORM PANEL ═══ -->
+  <div class="form-panel">
+
+    <!-- Personal Info -->
+    <div class="form-section">
+      <div class="form-section-header" onclick="toggleSection(this)">
+        Personal Information <span class="section-th">ข้อมูลส่วนตัว</span>
+        <span class="toggle">▼</span>
+      </div>
+      <div class="form-section-body">
+        <div class="photo-upload">
+          <div class="photo-box" onclick="document.getElementById('photoInput').click()">
+            <img id="photoPreview" src="" alt="" style="display:none">
+            <div class="placeholder" id="photoPlaceholder">📷<br>คลิกเพื่ออัพโหลดรูป</div>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+            <div class="field">
+              <label>Full Name (EN) <span class="th">ชื่อ-นามสกุล (อังกฤษ)</span></label>
+              <input type="text" id="nameEn" placeholder="Nattida Wongprasert" oninput="updateCV()">
+            </div>
+            <div class="field">
+              <label>ชื่อ-นามสกุล (ไทย)</label>
+              <input type="text" id="nameTh" placeholder="ณัฐิดา วงศ์ประเสริฐ" oninput="updateCV()">
+            </div>
+          </div>
+        </div>
+        <input type="file" id="photoInput" accept="image/*" onchange="handlePhoto(this)">
+        <div class="field">
+          <label>Address (EN) <span class="th">ที่อยู่ (อังกฤษ)</span></label>
+          <textarea id="addressEn" placeholder="99/123 Ramintra Road, Khan Na Yao, Bangkok 10230, Thailand" oninput="updateCV()"></textarea>
+        </div>
+        <div class="field">
+          <label>ที่อยู่ (ไทย)</label>
+          <textarea id="addressTh" placeholder="99/123 ถนนรามอินทรา แขวงคันนายาว เขตคันนายาว กรุงเทพฯ 10230" oninput="updateCV()"></textarea>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Mobile <span class="th">โทรศัพท์</span></label>
+            <input type="text" id="mobile" placeholder="099-123-4567" oninput="updateCV()">
+          </div>
+          <div class="field">
+            <label>Email <span class="th">อีเมล</span></label>
+            <input type="text" id="email" placeholder="name@example.com" oninput="updateCV()">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Date of Birth (EN) <span class="th">วันเกิด</span></label>
+            <input type="text" id="dobEn" placeholder="15 March 2007" oninput="updateCV()">
+          </div>
+          <div class="field">
+            <label>วันเกิด (ไทย)</label>
+            <input type="text" id="dobTh" placeholder="15 มีนาคม 2550" oninput="updateCV()">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Nationality (EN) <span class="th">สัญชาติ</span></label>
+            <input type="text" id="natEn" placeholder="Thai" oninput="updateCV()">
+          </div>
+          <div class="field">
+            <label>สัญชาติ (ไทย)</label>
+            <input type="text" id="natTh" placeholder="ไทย" oninput="updateCV()">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Education -->
+    <div class="form-section">
+      <div class="form-section-header" onclick="toggleSection(this)">
+        Education <span class="section-th">การศึกษา</span>
+        <span class="toggle">▼</span>
+      </div>
+      <div class="form-section-body" id="educationList">
+        <!-- Dynamic -->
+      </div>
+    </div>
+
+    <!-- Academic Achievements -->
+    <div class="form-section">
+      <div class="form-section-header" onclick="toggleSection(this)">
+        Academic Achievements <span class="section-th">ความสำเร็จทางการเรียน</span>
+        <span class="toggle">▼</span>
+      </div>
+      <div class="form-section-body" id="achievementList">
+      </div>
+    </div>
+
+    <!-- Extra-Curricular -->
+    <div class="form-section">
+      <div class="form-section-header" onclick="toggleSection(this)">
+        Extra-Curricular Activities <span class="section-th">กิจกรรมนอกหลักสูตร</span>
+        <span class="toggle">▼</span>
+      </div>
+      <div class="form-section-body" id="activityList">
+      </div>
+    </div>
+
+    <!-- Volunteer -->
+    <div class="form-section">
+      <div class="form-section-header" onclick="toggleSection(this)">
+        Volunteer Experience <span class="section-th">ประสบการณ์จิตอาสา</span>
+        <span class="toggle">▼</span>
+      </div>
+      <div class="form-section-body" id="volunteerList">
+      </div>
+    </div>
+
+    <!-- Skills -->
+    <div class="form-section">
+      <div class="form-section-header" onclick="toggleSection(this)">
+        Skills <span class="section-th">ทักษะ</span>
+        <span class="toggle">▼</span>
+      </div>
+      <div class="form-section-body" id="skillList">
+      </div>
+    </div>
+
+    <!-- Languages -->
+    <div class="form-section">
+      <div class="form-section-header" onclick="toggleSection(this)">
+        Languages <span class="section-th">ภาษา</span>
+        <span class="toggle">▼</span>
+      </div>
+      <div class="form-section-body" id="langList">
+      </div>
+    </div>
+
+    <!-- Interests -->
+    <div class="form-section">
+      <div class="form-section-header" onclick="toggleSection(this)">
+        Interests <span class="section-th">ความสนใจ</span>
+        <span class="toggle">▼</span>
+      </div>
+      <div class="form-section-body" id="interestList">
+      </div>
+    </div>
+
+    <!-- References -->
+    <div class="form-section">
+      <div class="form-section-header" onclick="toggleSection(this)">
+        References <span class="section-th">บุคคลอ้างอิง</span>
+        <span class="toggle">▼</span>
+      </div>
+      <div class="form-section-body" id="refList">
+      </div>
+    </div>
+
+    <!-- Generate -->
+    <div class="gen-section">
+      <button class="gen-btn" onclick="updateCV()">🖨️ Preview CV / ดูตัวอย่าง</button>
+      <button class="dl-btn show" id="dlBtn" onclick="downloadCV()">⬇️ Download as Image / บันทึกเป็นรูปภาพ</button>
+    </div>
+  </div>
+
+  <!-- ═══ PREVIEW PANEL ═══ -->
+  <div class="preview-panel">
+    <div class="preview-label">ตัวอย่าง CV / Preview</div>
+    <div id="cvDocument">
+      <div class="cv-title">CURRICULUM VITAE (HARVARD CV)</div>
+      <div class="cv-title-th">ประวัติย่อ (รูปแบบฮาร์วาร์ด)</div>
+
+      <!-- Top Info -->
+      <div class="cv-top">
+        <div class="cv-info" id="cvInfo"></div>
+        <div id="cvPhotoArea">
+          <div class="cv-photo-placeholder">Photo<br>รูปภาพ</div>
+        </div>
+      </div>
+
+      <!-- Dynamic Sections -->
+      <div id="cvSections"></div>
+
+      <div class="cv-footer" id="cvFooter">
+        Note: This CV is a summary of my education, achievements, activities, and skills.<br>
+        หมายเหตุ: ประวัติย่อนี้สรุปข้อมูลเกี่ยวกับการศึกษา ความสำเร็จ กิจกรรม และทักษะของข้าพเจ้า
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────
+let photoDataUrl = null;
+
+const state = {
+  education: [],
+  achievements: [],
+  activities: [],
+  volunteers: [],
+  skills: [],
+  languages: [],
+  interests: [],
+  references: []
+};
+
+// ─────────────────────────────────────────
+// SECTION TOGGLE
+// ─────────────────────────────────────────
+function toggleSection(header) {
+  header.classList.toggle('collapsed');
+  const body = header.nextElementSibling;
+  body.classList.toggle('hidden');
+}
+
+// ─────────────────────────────────────────
+// PHOTO
+// ─────────────────────────────────────────
+function handlePhoto(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    photoDataUrl = e.target.result;
+    document.getElementById('photoPreview').src = photoDataUrl;
+    document.getElementById('photoPreview').style.display = 'block';
+    document.getElementById('photoPlaceholder').style.display = 'none';
+    updateCV();
+  };
+  reader.readAsDataURL(file);
+}
+
+// ─────────────────────────────────────────
+// DYNAMIC LISTS
+// ─────────────────────────────────────────
+function makeEduBlock(idx) {
+  const d = state.education[idx] || {};
+  return `<div class="entry-block" id="edu_${idx}">
+    <button class="remove-btn" onclick="removeEntry('education',${idx})">✕</button>
+    <div class="field-row">
+      <div class="field">
+        <label>School Name (EN)</label>
+        <input value="${d.schoolEn||''}" oninput="state.education[${idx}].schoolEn=this.value;updateCV()" placeholder="School Name">
+      </div>
+    </div>
+    <div class="field">
+      <label>ชื่อโรงเรียน (ไทย)</label>
+      <input value="${d.schoolTh||''}" oninput="state.education[${idx}].schoolTh=this.value;updateCV()" placeholder="ชื่อโรงเรียน">
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Program (EN)</label>
+        <input value="${d.progEn||''}" oninput="state.education[${idx}].progEn=this.value;updateCV()" placeholder="Science – Mathematics Program">
+      </div>
+      <div class="field">
+        <label>แผนการเรียน (ไทย)</label>
+        <input value="${d.progTh||''}" oninput="state.education[${idx}].progTh=this.value;updateCV()" placeholder="แผนการเรียนวิทย์ – คณิต">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Level (EN)</label>
+        <input value="${d.levelEn||''}" oninput="state.education[${idx}].levelEn=this.value;updateCV()" placeholder="Mathayom 4 – 6">
+      </div>
+      <div class="field">
+        <label>ระดับชั้น (ไทย)</label>
+        <input value="${d.levelTh||''}" oninput="state.education[${idx}].levelTh=this.value;updateCV()" placeholder="ชั้นมัธยมศึกษาปีที่ 4 – 6">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>GPA</label><input value="${d.gpa||''}" oninput="state.education[${idx}].gpa=this.value;updateCV()" placeholder="3.85 / 4.00"></div>
+      <div class="field"><label>Year Range (EN)</label><input value="${d.yearEn||''}" oninput="state.education[${idx}].yearEn=this.value;updateCV()" placeholder="2021 – Present"></div>
+      <div class="field"><label>ช่วงปี (ไทย)</label><input value="${d.yearTh||''}" oninput="state.education[${idx}].yearTh=this.value;updateCV()" placeholder="2564 – ปัจจุบัน"></div>
+    </div>
+    <div class="field">
+      <label>Expected Graduation (EN)</label>
+      <input value="${d.gradEn||''}" oninput="state.education[${idx}].gradEn=this.value;updateCV()" placeholder="Expected Graduation: March 2026">
+    </div>
+    <div class="field">
+      <label>คาดว่าจะสำเร็จการศึกษา (ไทย)</label>
+      <input value="${d.gradTh||''}" oninput="state.education[${idx}].gradTh=this.value;updateCV()" placeholder="คาดว่าจะสำเร็จการศึกษา: มีนาคม 2569">
+    </div>
+  </div>`;
+}
+
+function makeBulletBlock(listKey, idx, labels) {
+  const d = state[listKey][idx] || {};
+  return `<div class="entry-block" id="${listKey}_${idx}">
+    <button class="remove-btn" onclick="removeEntry('${listKey}',${idx})">✕</button>
+    <div class="field">
+      <label>${labels.en}</label>
+      <input value="${d.textEn||''}" oninput="state['${listKey}'][${idx}].textEn=this.value;updateCV()" placeholder="${labels.enph}">
+    </div>
+    <div class="field">
+      <label>${labels.th}</label>
+      <input value="${d.textTh||''}" oninput="state['${listKey}'][${idx}].textTh=this.value;updateCV()" placeholder="${labels.thph}">
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Year (EN)</label><input value="${d.yearEn||''}" oninput="state['${listKey}'][${idx}].yearEn=this.value;updateCV()" placeholder="2024"></div>
+      <div class="field"><label>ปี (ไทย)</label><input value="${d.yearTh||''}" oninput="state['${listKey}'][${idx}].yearTh=this.value;updateCV()" placeholder="2567"></div>
+    </div>
+  </div>`;
+}
+
+function makeSkillBlock(idx) {
+  const d = state.skills[idx] || {};
+  return `<div class="entry-block" id="skills_${idx}">
+    <button class="remove-btn" onclick="removeEntry('skills',${idx})">✕</button>
+    <div class="field-row">
+      <div class="field">
+        <label>Skill (EN)</label>
+        <input value="${d.en||''}" oninput="state.skills[${idx}].en=this.value;updateCV()" placeholder="English Communication">
+      </div>
+      <div class="field">
+        <label>ทักษะ (ไทย)</label>
+        <input value="${d.th||''}" oninput="state.skills[${idx}].th=this.value;updateCV()" placeholder="การสื่อสารภาษาอังกฤษ">
+      </div>
+    </div>
+  </div>`;
+}
+
+function makeLangBlock(idx) {
+  const d = state.languages[idx] || {};
+  return `<div class="entry-block" id="languages_${idx}">
+    <button class="remove-btn" onclick="removeEntry('languages',${idx})">✕</button>
+    <div class="field-row">
+      <div class="field"><label>Language (EN)</label><input value="${d.lang||''}" oninput="state.languages[${idx}].lang=this.value;updateCV()" placeholder="Thai"></div>
+      <div class="field"><label>ภาษา (ไทย)</label><input value="${d.langTh||''}" oninput="state.languages[${idx}].langTh=this.value;updateCV()" placeholder="ไทย"></div>
+      <div class="field"><label>Level (EN)</label><input value="${d.level||''}" oninput="state.languages[${idx}].level=this.value;updateCV()" placeholder="Native"></div>
+      <div class="field"><label>ระดับ (ไทย)</label><input value="${d.levelTh||''}" oninput="state.languages[${idx}].levelTh=this.value;updateCV()" placeholder="เจ้าของภาษา"></div>
+    </div>
+  </div>`;
+}
+
+function makeInterestBlock(idx) {
+  const d = state.interests[idx] || {};
+  return `<div class="entry-block" id="interests_${idx}">
+    <button class="remove-btn" onclick="removeEntry('interests',${idx})">✕</button>
+    <div class="field-row">
+      <div class="field"><label>Interest (EN)</label><input value="${d.en||''}" oninput="state.interests[${idx}].en=this.value;updateCV()" placeholder="Reading"></div>
+      <div class="field"><label>ความสนใจ (ไทย)</label><input value="${d.th||''}" oninput="state.interests[${idx}].th=this.value;updateCV()" placeholder="การอ่านหนังสือ"></div>
+    </div>
+  </div>`;
+}
+
+function makeRefBlock(idx) {
+  const d = state.references[idx] || {};
+  return `<div class="entry-block" id="references_${idx}">
+    <button class="remove-btn" onclick="removeEntry('references',${idx})">✕</button>
+    <div class="field-row">
+      <div class="field"><label>Name (EN)</label><input value="${d.nameEn||''}" oninput="state.references[${idx}].nameEn=this.value;updateCV()" placeholder="Ajarn Pichaya Saengsiri"></div>
+      <div class="field"><label>ชื่อ (ไทย)</label><input value="${d.nameTh||''}" oninput="state.references[${idx}].nameTh=this.value;updateCV()" placeholder="อาจารย์พิชญา แสงศิริ"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Position (EN)</label><input value="${d.posEn||''}" oninput="state.references[${idx}].posEn=this.value;updateCV()" placeholder="Homeroom Teacher"></div>
+      <div class="field"><label>ตำแหน่ง (ไทย)</label><input value="${d.posTh||''}" oninput="state.references[${idx}].posTh=this.value;updateCV()" placeholder="ครูประจำชั้น"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>School (EN)</label><input value="${d.schoolEn||''}" oninput="state.references[${idx}].schoolEn=this.value;updateCV()" placeholder="Triam Udom Suksa School"></div>
+      <div class="field"><label>โรงเรียน (ไทย)</label><input value="${d.schoolTh||''}" oninput="state.references[${idx}].schoolTh=this.value;updateCV()" placeholder="โรงเรียนเตรียมอุดมศึกษา"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Tel</label><input value="${d.tel||''}" oninput="state.references[${idx}].tel=this.value;updateCV()" placeholder="02-123-4567"></div>
+      <div class="field"><label>Email</label><input value="${d.email||''}" oninput="state.references[${idx}].email=this.value;updateCV()" placeholder="teacher@school.ac.th"></div>
+    </div>
+  </div>`;
+}
+
+function addEntry(listKey) {
+  state[listKey].push({});
+  renderList(listKey);
+  updateCV();
+}
+
+function removeEntry(listKey, idx) {
+  state[listKey].splice(idx, 1);
+  renderList(listKey);
+  updateCV();
+}
+
+function renderList(listKey) {
+  const containers = {
+    education: 'educationList',
+    achievements: 'achievementList',
+    activities: 'activityList',
+    volunteers: 'volunteerList',
+    skills: 'skillList',
+    languages: 'langList',
+    interests: 'interestList',
+    references: 'refList'
+  };
+  const addLabels = {
+    education: '+ เพิ่มการศึกษา',
+    achievements: '+ เพิ่มความสำเร็จ',
+    activities: '+ เพิ่มกิจกรรม',
+    volunteers: '+ เพิ่มจิตอาสา',
+    skills: '+ เพิ่มทักษะ',
+    languages: '+ เพิ่มภาษา',
+    interests: '+ เพิ่มความสนใจ',
+    references: '+ เพิ่มบุคคลอ้างอิง'
+  };
+
+  const container = document.getElementById(containers[listKey]);
+  let html = '';
+
+  state[listKey].forEach((_, idx) => {
+    if (listKey === 'education') html += makeEduBlock(idx);
+    else if (['achievements','activities','volunteers'].includes(listKey)) {
+      const lmap = {
+        achievements: { en: 'Achievement (EN)', th: 'ความสำเร็จ (ไทย)', enph: '1st Runner-up, English Speech Contest', thph: 'รางวัลรองชนะเลิศอันดับ 1 การแข่งขันสุนทรพจน์ภาษาอังกฤษ' },
+        activities:   { en: 'Activity (EN)',    th: 'กิจกรรม (ไทย)',     enph: 'President, English Club',          thph: 'ประธานชมรมภาษาอังกฤษ' },
+        volunteers:   { en: 'Volunteer (EN)',   th: 'จิตอาสา (ไทย)',    enph: 'Volunteer, Community Clean-up',    thph: 'อาสาสมัคร โครงการทำความสะอาดชุมชน' }
+      };
+      html += makeBulletBlock(listKey, idx, lmap[listKey]);
+    }
+    else if (listKey === 'skills')     html += makeSkillBlock(idx);
+    else if (listKey === 'languages')  html += makeLangBlock(idx);
+    else if (listKey === 'interests')  html += makeInterestBlock(idx);
+    else if (listKey === 'references') html += makeRefBlock(idx);
+  });
+
+  html += `<button class="add-btn" onclick="addEntry('${listKey}')">${addLabels[listKey]}</button>`;
+  container.innerHTML = html;
+}
+
+// ─────────────────────────────────────────
+// CV RENDER
+// ─────────────────────────────────────────
+function val(id) { return document.getElementById(id)?.value || ''; }
+
+function updateCV() {
+  // Info section
+  const infoRows = [
+    ['Name (ชื่อ-นามสกุล):', `${val('nameEn')} (${val('nameTh')})`],
+    ['Address (ที่อยู่):', val('addressEn') + (val('addressTh') ? `<br>${val('addressTh')}` : '')],
+    ['Mobile (โทรศัพท์):', val('mobile')],
+    ['Email (อีเมล):', val('email')],
+    ['Date of Birth (วันเกิด):', val('dobEn') ? `${val('dobEn')}${val('dobTh') ? ` (${val('dobTh')})` : ''}` : ''],
+    ['Nationality (สัญชาติ):', val('natEn') ? `${val('natEn')} (${val('natTh')})` : ''],
+  ];
+
+  document.getElementById('cvInfo').innerHTML = infoRows.map(([lbl, v]) =>
+    v ? `<div class="cv-info-row"><span class="cv-info-label"><b>${lbl}</b></span><span class="cv-info-value">${v}</span></div>` : ''
+  ).join('');
+
+  // Photo
+  document.getElementById('cvPhotoArea').innerHTML = photoDataUrl
+    ? `<img class="cv-photo" src="${photoDataUrl}" alt="Photo">`
+    : `<div class="cv-photo-placeholder">Photo<br>รูปภาพ</div>`;
+
+  // Sections
+  let html = '';
+
+  // Education
+  if (state.education.length) {
+    html += cvSection('EDUCATION', 'การศึกษา', state.education.map(e => `
+      <div class="cv-edu-entry">
+        <span class="cv-edu-year">${e.yearEn||''}${e.yearTh ? ` (${e.yearTh})` : ''}</span>
+        <span class="cv-edu-school">${e.schoolEn||''}${e.schoolTh ? ` (${e.schoolTh})` : ''}</span>
+        ${e.levelEn ? `<div class="cv-edu-detail">${e.levelEn}${e.levelTh ? `<br>${e.levelTh}` : ''}</div>` : ''}
+        ${e.progEn ? `<div class="cv-edu-detail">${e.progEn}${e.progTh ? `<br>${e.progTh}` : ''}</div>` : ''}
+        ${e.gpa ? `<div class="cv-edu-detail">GPA: ${e.gpa}</div>` : ''}
+        ${e.gradEn ? `<div class="cv-edu-detail">${e.gradEn}${e.gradTh ? ` (${e.gradTh})` : ''}</div>` : ''}
+      </div>
+    `).join(''));
+  }
+
+  // Achievements
+  if (state.achievements.length) {
+    html += cvSection('ACADEMIC ACHIEVEMENTS', 'ความสำเร็จทางการเรียน', bulletList(state.achievements));
+  }
+
+  // Activities
+  if (state.activities.length) {
+    html += cvSection('EXTRA-CURRICULAR ACTIVITIES', 'กิจกรรมนอกหลักสูตร', bulletList(state.activities));
+  }
+
+  // Volunteers
+  if (state.volunteers.length) {
+    html += cvSection('VOLUNTEER EXPERIENCE', 'ประสบการณ์จิตอาสา', bulletList(state.volunteers));
+  }
+
+  // Skills
+  if (state.skills.length) {
+    html += cvSection('SKILLS', 'ทักษะ', `<ul class="cv-skills-list">${state.skills.map(s =>
+      `<li>${s.en||''}${s.th ? ` (${s.th})` : ''}</li>`
+    ).join('')}</ul>`);
+  }
+
+  // Languages
+  if (state.languages.length) {
+    html += cvSection('LANGUAGES', 'ภาษา', `<div class="cv-lang-row">${state.languages.map(l =>
+      `<div class="cv-lang-item"><b>${l.lang||''}${l.langTh ? ` (${l.langTh})` : ''}</b> ${l.level||''}${l.levelTh ? ` (${l.levelTh})` : ''}</div>`
+    ).join('')}</div>`);
+  }
+
+  // Interests
+  if (state.interests.length) {
+    html += cvSection('INTERESTS', 'ความสนใจ', `<ul class="cv-skills-list">${state.interests.map(i =>
+      `<li>${i.en||''}${i.th ? ` (${i.th})` : ''}</li>`
+    ).join('')}</ul>`);
+  }
+
+  // References
+  if (state.references.length) {
+    html += cvSection('REFERENCES', 'บุคคลอ้างอิง', `<div class="cv-ref-row">${state.references.map((r, i) => `
+      <div class="cv-ref-item">
+        <span class="cv-ref-name">${i+1}. ${r.nameEn||''}${r.nameTh ? ` (${r.nameTh})` : ''}</span><br>
+        ${r.posEn||''}${r.posTh ? `<br>${r.posTh}` : ''}<br>
+        ${r.schoolEn||''}${r.schoolTh ? `<br>${r.schoolTh}` : ''}<br>
+        ${r.tel ? `Tel: ${r.tel}<br>` : ''}
+        ${r.email ? `Email: ${r.email}` : ''}
+      </div>
+    `).join('')}</div>`);
+  }
+
+  document.getElementById('cvSections').innerHTML = html;
+}
+
+function cvSection(labelEn, labelTh, content) {
+  return `<div class="cv-section">
+    <div class="cv-section-row">
+      <div class="cv-section-label">${labelEn}<span class="cv-section-label-th">(${labelTh})</span></div>
+      <div class="cv-section-content">${content}</div>
+    </div>
+  </div>`;
+}
+
+function bulletList(arr) {
+  return arr.map(item => `
+    <div class="cv-bullet-entry">
+      <div class="cv-bullet-left">
+        <span class="cv-bullet-dot">•</span>
+        <span class="cv-bullet-text">
+          ${item.textEn||''}
+          ${item.textTh ? `<div class="th-line">${item.textTh}</div>` : ''}
+        </span>
+      </div>
+      <span class="cv-bullet-year">${item.yearEn||''}${item.yearTh ? ` (${item.yearTh})` : ''}</span>
+    </div>
+  `).join('');
+}
+
+// ─────────────────────────────────────────
+// DOWNLOAD
+// ─────────────────────────────────────────
+async function downloadCV() {
+  const btn = document.getElementById('dlBtn');
+  btn.textContent = '⏳ กำลังสร้างรูปภาพ...';
+  btn.disabled = true;
+
+  const cvEl = document.getElementById('cvDocument');
+  const origTransform = cvEl.style.transform;
+  cvEl.style.transform = 'none';
+
+  try {
+    const canvas = await html2canvas(cvEl, {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: '#ffffff',
+      logging: false
+    });
+
+    const link = document.createElement('a');
+    link.download = 'Harvard_CV.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  } catch(e) {
+    alert('เกิดข้อผิดพลาด: ' + e.message);
+  }
+
+  cvEl.style.transform = origTransform;
+  btn.textContent = '⬇️ Download as Image / บันทึกเป็นรูปภาพ';
+  btn.disabled = false;
+}
+
+// ─────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────
+function init() {
+  ['education','achievements','activities','volunteers','skills','languages','interests','references'].forEach(k => {
+    state[k] = [{}];
+    renderList(k);
+  });
+  // Pre-fill sample
+  state.education[0] = {
+    schoolEn: 'Triam Udom Suksa School, Bangkok',
+    schoolTh: 'โรงเรียนเตรียมอุดมศึกษา กรุงเทพมหานคร',
+    levelEn: 'Mathayom 4 – 6 (Science – Mathematics Program)',
+    levelTh: 'ชั้นมัธยมศึกษาปีที่ 4 – 6 (แผนการเรียนวิทย์ – คณิต)',
+    gpa: '3.85 / 4.00',
+    yearEn: '2021 – Present',
+    yearTh: '2564 – ปัจจุบัน',
+    gradEn: 'Expected Graduation: March 2026',
+    gradTh: 'คาดว่าจะสำเร็จการศึกษา: มีนาคม 2569'
+  };
+  renderList('education');
+  updateCV();
+}
+
+init();
+</script>
+</body>
+</html>
